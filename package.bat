@@ -1,9 +1,5 @@
 @echo off
-rem Color Shift Puzzle - compile, test and package.
-rem Output: ColorShiftPuzzle.jar in this folder, next to scores.csv, so the game started from the
-rem         JAR and the game started from the source code use the same scoreboard.
-rem         The JAR needs Java 11 or newer: double-click it or run "java -jar ColorShiftPuzzle.jar".
-rem Needs a JDK (javac and jar on the PATH).
+rem Color Shift Puzzle - compile, run the tests, build ColorShiftPuzzle.jar (needs a JDK)
 
 setlocal
 cd /d "%~dp0"
@@ -19,7 +15,7 @@ del build\classes\PuzzleTest.class
 
 echo [3/3] Building ColorShiftPuzzle.jar
 jar --create --file build\ColorShiftPuzzle.jar --main-class PuzzleApp -C build\classes . || goto :error
-rem replace the old JAR only after everything above worked
+rem only replace the old JAR if everything worked
 move /y build\ColorShiftPuzzle.jar ColorShiftPuzzle.jar >nul || goto :error
 rmdir /s /q build
 

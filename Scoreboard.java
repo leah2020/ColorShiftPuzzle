@@ -1,10 +1,6 @@
-// Class Scoreboard: saves finished games in a CSV text file and reads them back.
-// Players compete with other players who played the same setting
-// (same start method, same hidden moves and same board size).
-// File format: a header line, then one game per line, for example
+// Scoreboard: saves finished games to a CSV file and reads them back.
+// One game per line, after a header line:
 //   player_name,start_method,hidden_moves,rows,cols,moves,seconds,played_at
-//   Lanyu,Shuffle,10,3,3,7,25,2026-12-04 10:15
-// The file can also be opened in Excel.
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -32,11 +28,10 @@ public class Scoreboard
         return fileName;
     }
 
-    // Method to add one finished game to the end of the file.
-    // The date and time are added here. Returns false if the file could not be written.
+    // Method to add a finished game to the file (false if it fails):
     public boolean addScore( String name, GameSetting setting, int moves, int seconds )
     {
-        // a comma inside the name would break the file format
+        // a comma would break the CSV
         name = name.replace( ",", " " );
 
         LocalDateTime myDateObj = LocalDateTime.now();
@@ -45,7 +40,7 @@ public class Scoreboard
 
         try
         {
-            // a new (or empty) file gets the header line first
+            // new file: write the header first
             File myObj = new File( fileName );
             boolean needsHeader = !myObj.exists() || myObj.length() == 0;
 
@@ -67,7 +62,7 @@ public class Scoreboard
         }
     }
 
-    // Method to read every saved game. The header line and broken lines are skipped.
+    // Method to read all saved games:
     private ArrayList<ScoreEntry> readAll()
     {
         ArrayList<ScoreEntry> list = new ArrayList<ScoreEntry>();
@@ -88,7 +83,7 @@ public class Scoreboard
                     }
                     catch ( NumberFormatException e )
                     {
-                        // the header line or a broken line: skip it
+                        // header or broken line: skip it
                     }
                 }
             }
@@ -96,7 +91,7 @@ public class Scoreboard
         }
         catch ( FileNotFoundException e )
         {
-            // no games saved yet: return the empty list
+            // no file yet
         }
         return list;
     }
@@ -116,8 +111,7 @@ public class Scoreboard
         return games;
     }
 
-    // Method to list the different settings of the saved games,
-    // in the order they first appear in the file:
+    // Method to list the settings that have saved games:
     public ArrayList<GameSetting> getSettings()
     {
         ArrayList<ScoreEntry> games = readAll();
@@ -141,8 +135,7 @@ public class Scoreboard
         return settings;
     }
 
-    // Method to list every saved game of one setting, best first
-    // (fewest moves; equal moves -> less time). A player can be listed more than once.
+    // Method to list all games of one setting, best first:
     public ArrayList<ScoreEntry> getRanking( GameSetting setting )
     {
         ArrayList<ScoreEntry> games = getGames( setting );
@@ -160,8 +153,8 @@ public class Scoreboard
         return getGames( setting ).size();
     }
 
-    // Method to insert an entry so the list stays sorted (best first):
-    // add it at the end, then move it forward while it is better than the one before it.
+    // Method to insert an entry and keep the list sorted:
+    // add it at the end, then move it forward while it is better
     private void insertSorted( ArrayList<ScoreEntry> list, ScoreEntry entry )
     {
         list.add( entry );

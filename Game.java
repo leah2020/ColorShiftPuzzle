@@ -1,16 +1,14 @@
-// Class Game (Model): one round of the game - the board, the start position,
-// the move counter, the playing time and the scoreboard rule.
-// The window only talks to this class; it never changes the Board directly.
+// Game: one round - the board, moves, time and restart.
 
 public class Game
 {
     private Board board;
-    private Board start;                // starting position, used by "Restart"
+    private Board start;     // for Restart
     private StartMethod startMethod;    // Shuffle or Scramble
     private int moves;
     private int seconds;
     private boolean solved;
-    private boolean restarted;          // a restarted puzzle is practice, not saved
+    private boolean restarted;     // restarted games are not saved
 
     // Constructor:
     public Game( int rows, int cols, StartMethod startMethod )
@@ -47,8 +45,7 @@ public class Game
         solved = board.isSolved();
     }
 
-    // Method called once per second by the clock.
-    // Time starts with the first move and stops when the puzzle is solved.
+    // Method called once per second; time runs from the first move until solved:
     public void addSecond()
     {
         if ( moves > 0 && !solved )
@@ -57,8 +54,7 @@ public class Game
         }
     }
 
-    // Method to go back to the same starting position and reset moves and time.
-    // The player already knows this puzzle now, so the result will not be saved.
+    // Method to restart the same puzzle (not saved after that):
     public void restart()
     {
         board.copyFrom( start );
@@ -94,7 +90,7 @@ public class Game
         return startMethod;
     }
 
-    // Method to give the setting of this game (start method, hidden moves, board size):
+    // Method to get the setting of this game:
     public GameSetting getSetting()
     {
         return new GameSetting( startMethod.getName(), startMethod.getHiddenMoves(),
@@ -121,7 +117,7 @@ public class Game
         return restarted;
     }
 
-    // Method to show seconds as m:ss, e.g. 75 -> 1:15 (used by the window and the scoreboard)
+    // Method to show seconds as m:ss, e.g. 75 -> 1:15:
     public static String formatTime( int totalSeconds )
     {
         int minutes = totalSeconds / 60;

@@ -9,7 +9,7 @@ public class ScoreEntry
     private int cols;
     private int moves;
     private int seconds;
-    private String playedAt;        // date and time, e.g. "2026-12-04 10:15"
+    private String playedAt;     // e.g. 2026-12-04 10:15
 
     // Constructor:
     public ScoreEntry( String name, String startMethod, int hiddenMoves, int rows, int cols,
@@ -71,7 +71,7 @@ public class ScoreEntry
         return new GameSetting( startMethod, hiddenMoves, rows, cols );
     }
 
-    // Method to compare two results: fewer moves wins, equal moves -> less time wins.
+    // Method to compare two results: fewer moves, then less time:
     public boolean isBetterThan( ScoreEntry other )
     {
         if ( moves != other.moves )

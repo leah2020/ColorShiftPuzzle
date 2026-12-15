@@ -1,6 +1,4 @@
-// Class PuzzleTest: unit tests for the model classes
-// (Board, ShuffleStart, ScrambleStart, Game, GameSetting, Scoreboard). No Swing needed.
-// Run:  java PuzzleTest
+// PuzzleTest: unit tests for the model classes. Run: java PuzzleTest
 
 import java.io.File;
 import java.io.FileWriter;
@@ -31,7 +29,7 @@ public class PuzzleTest
         System.out.println();
         System.out.println( "Passed: " + passed + "   Failed: " + failed );
 
-        // exit code 1 tells package.bat that a test failed, so no package is built
+        // exit code 1 stops package.bat
         if ( failed > 0 )
         {
             System.exit( 1 );
@@ -88,7 +86,7 @@ public class PuzzleTest
         check( board.isSolved(), "shifting the column back solves it again" );
     }
 
-    // Win condition: every row one color AND the rows keep their order (red, blue, yellow, ...)
+    // solved = every row one color, in the original order
     private static void testRowOrderMatters()
     {
         Board board = new Board( 3, 3 );
@@ -170,7 +168,7 @@ public class PuzzleTest
         boolean allGood = true;
         for ( int i = 0; i < 200; i++ )
         {
-            Board board = new Board( 2, 2 );      // small board: solved by chance is likely, must be retried
+            Board board = new Board( 2, 2 );     // small board, often solved by chance
             new ScrambleStart().prepare( board );
             if ( board.isSolved() || !sameTiles( board ) )
             {
@@ -183,8 +181,7 @@ public class PuzzleTest
                 "Scramble name and 0 hidden moves" );
     }
 
-    // Shuffle with 1 hidden move: the hidden move is a column shift
-    // (a row shift does nothing on the solved board). Find it and undo it.
+    // Shuffle 1: the hidden move is a column shift. Find it and undo it.
     private static void undoOneHiddenMove( Game game )
     {
         for ( int c = 0; c < game.getCols(); c++ )
@@ -259,7 +256,7 @@ public class PuzzleTest
         check( game.isSolved() && game.getSeconds() == 2, "time stops when the puzzle is solved" );
     }
 
-    // Method to count the lines of a file that are equal to the given text:
+    // Method to count the lines of a file equal to the text:
     private static int countLines( String fileName, String text )
     {
         int count = 0;

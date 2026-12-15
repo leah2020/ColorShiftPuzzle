@@ -1,4 +1,4 @@
-// Class ClockThread: once per second it tells the window to update the time.
+// ClockThread: tells the window once per second to update the time.
 
 import java.awt.EventQueue;
 
@@ -20,8 +20,7 @@ public class ClockThread extends Thread
             {
                 Thread.sleep( 1000 );
 
-                // Swing components should be changed on the Swing event thread,
-                // so the update is handed over with EventQueue.invokeLater.
+                // update the window on the Swing event thread
                 EventQueue.invokeLater( new Runnable()
                 {
                     public void run()
@@ -33,7 +32,7 @@ public class ClockThread extends Thread
         }
         catch ( Exception e )
         {
-            // the thread was stopped: nothing to do
+            // thread stopped
         }
     }
 }

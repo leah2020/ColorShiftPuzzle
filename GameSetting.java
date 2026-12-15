@@ -1,5 +1,5 @@
-// Class GameSetting: one setting of the game - start method, hidden moves and board size.
-// Players are only compared with players who used the same setting.
+// GameSetting: start method, hidden moves and board size.
+// Scores are only compared within the same setting.
 
 public class GameSetting
 {
@@ -44,7 +44,7 @@ public class GameSetting
                 && rows == other.rows && cols == other.cols;
     }
 
-    // Method to describe the setting, e.g. "Shuffle, 10 hidden moves, 3 x 3" or "Scramble, 3 x 3":
+    // Method to describe the setting, e.g. "Shuffle, 10 hidden moves, 3 x 3":
     public String getDescription()
     {
         String text = startMethod + ", ";

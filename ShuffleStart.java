@@ -1,5 +1,4 @@
-// Class ShuffleStart: start from the solved board and make X hidden random
-// legal moves (row or column shifts). The player does not see these moves.
+// ShuffleStart: makes X random moves from the solved board.
 
 public class ShuffleStart implements StartMethod
 {
@@ -11,8 +10,7 @@ public class ShuffleStart implements StartMethod
         this.hiddenMoves = hiddenMoves;
     }
 
-    // A move never directly undoes the previous one, and we try again
-    // if the result is still the solved board.
+    // never undo the last move, and try again if it ends up solved
     public void prepare( Board board )
     {
         do
@@ -27,7 +25,7 @@ public class ShuffleStart implements StartMethod
                 boolean isRow;
                 int index;
                 int step;
-                int lineLength;     // number of cells in the chosen row or column
+                int lineLength;     // length of the chosen line
                 do
                 {
                     isRow = Math.random() < 0.5;
@@ -49,8 +47,7 @@ public class ShuffleStart implements StartMethod
                     {
                         step = -1;
                     }
-                    // On a line of only 2 cells, +1 and -1 are the same move,
-                    // so moving the same line again would always undo it.
+                    // with 2 cells, +1 and -1 are the same move
                 } while ( isRow == lastWasRow && index == lastIndex
                         && ( step == -lastStep || lineLength == 2 ) );
 

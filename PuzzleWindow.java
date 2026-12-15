@@ -1,6 +1,4 @@
-// Class PuzzleWindow (View + Controller): the Swing window.
-// Arrow buttons around the grid shift a whole row or column (wrap-around).
-// Flow: settings -> New Game (generate puzzle) -> player solves -> system checks.
+// PuzzleWindow: the main window (view + controller).
 
 import javax.swing.*;
 import javax.swing.border.*;
@@ -9,13 +7,13 @@ import java.awt.event.*;
 
 public class PuzzleWindow implements ActionListener, Tickable
 {
-    // The board gets at most about this many pixels, so big boards still fit on a small screen.
+    // max size of the board in pixels
     private static final int BOARD_PIXELS = 520;
     private static final int MAX_CELL_SIZE = 72;
     private static final Font TEXT_FONT = new Font( "Arial", Font.PLAIN, 15 );
     private static final Font BOLD_FONT = new Font( "Arial", Font.BOLD, 15 );
 
-    // One color per row: row 1 red, row 2 blue, row 3 yellow, ...
+    // one color per row
     private static final Color[] COLORS = { new Color( 231, 76, 60 ), new Color( 52, 152, 219 ),
             new Color( 241, 196, 15 ), new Color( 46, 204, 113 ), new Color( 230, 126, 34 ),
             new Color( 155, 89, 182 ), new Color( 26, 188, 156 ), new Color( 255, 121, 168 ),
@@ -23,7 +21,7 @@ public class PuzzleWindow implements ActionListener, Tickable
     private static final String[] COLOR_NAMES = { "Red", "Blue", "Yellow", "Green",
             "Orange", "Purple", "Teal", "Pink", "Gray", "Brown" };
 
-    // colors of the window itself
+    // window colors
     private static final Color BOARD_COLOR = new Color( 222, 228, 236 );       // light blue-gray
     private static final Color ARROW_COLOR = Color.WHITE;
     private static final Color ARROW_TEXT_COLOR = new Color( 44, 62, 80 );     // dark blue-gray
@@ -32,7 +30,7 @@ public class PuzzleWindow implements ActionListener, Tickable
 
     private String[] startNames = { "Shuffle", "Scramble" };
 
-    // Rest reminder: after the chosen time of playing, tell the player to take a break.
+    // rest reminder times
     private String[] reminderNames = { "1 minute", "1 hour", "24 hours" };
     private int[] reminderSeconds = { 60, 60 * 60, 24 * 60 * 60 };
 
@@ -60,12 +58,11 @@ public class PuzzleWindow implements ActionListener, Tickable
     private JButton[] rightButtons;
 
     private Game game;
-    // The scores file is next to the program, so start the game from this folder;
-    // the scoreboard dialog shows the full path.
+    // scores.csv is in the same folder as the program
     private Scoreboard scoreboard = new Scoreboard( "scores.csv" );
-    private int cellSize;                       // size of one tile, depends on the board size
+    private int cellSize;     // tile size, depends on the board size
     private int secondsSinceReminder = 0;       // for the rest reminder
-    private boolean reminderShowing = false;    // no second reminder while one is still open
+    private boolean reminderShowing = false;     // only one reminder at a time
 
     // Constructor:
     public PuzzleWindow()
@@ -73,13 +70,13 @@ public class PuzzleWindow implements ActionListener, Tickable
         frame = new JFrame( "Color Shift Puzzle" );
         frame.setDefaultCloseOperation( JFrame.EXIT_ON_CLOSE );
 
-        // default settings: 3 x 3 board, Shuffle with 10 hidden moves
+        // default: 3 x 3, Shuffle with 10 hidden moves
         nameField.setText( "Player" );
         rowsField.setText( "3" );
         colsField.setText( "3" );
         hiddenMovesField.setText( "10" );
 
-        // Panel at the top, first line: settings
+        // top panel: settings
         JPanel settingsPanel = new JPanel();
         settingsPanel.add( new JLabel( "Player:" ) );
         settingsPanel.add( nameField );
@@ -92,7 +89,7 @@ public class PuzzleWindow implements ActionListener, Tickable
         settingsPanel.add( new JLabel( "Hidden moves:" ) );
         settingsPanel.add( hiddenMovesField );
 
-        // Panel at the top, second line: buttons
+        // top panel: buttons
         JPanel buttonPanel = new JPanel();
         buttonPanel.add( newGameButton );
         buttonPanel.add( restartButton );
@@ -132,7 +129,7 @@ public class PuzzleWindow implements ActionListener, Tickable
         frame.setLocationRelativeTo( null );
         frame.setVisible( true );
 
-        // the clock counts playing time and checks the rest reminder
+        // clock for the time and the rest reminder
         new ClockThread( this ).start();
     }
 
@@ -159,7 +156,7 @@ public class PuzzleWindow implements ActionListener, Tickable
         }
         else if ( source == reminderBox )
         {
-            secondsSinceReminder = 0;       // a new reminder time counts from now
+            secondsSinceReminder = 0;     // start counting again
         }
         else
         {
@@ -167,7 +164,7 @@ public class PuzzleWindow implements ActionListener, Tickable
         }
     }
 
-    // Method to find which arrow button was pressed and make that move:
+    // Method to make the move of the arrow button that was pressed:
     private void checkArrowButtons( Object source )
     {
         for ( int c = 0; c < upButtons.length; c++ )
@@ -199,7 +196,7 @@ public class PuzzleWindow implements ActionListener, Tickable
         return startBox.getSelectedIndex() == 0;
     }
 
-    // Method to read the settings, check them and create a new puzzle:
+    // Method to read the settings and start a new puzzle:
     private void startNewGame()
     {
         int rows;
@@ -232,8 +229,7 @@ public class PuzzleWindow implements ActionListener, Tickable
             return;
         }
 
-        // Polymorphism: the variable has the interface type,
-        // the object is a ShuffleStart or a ScrambleStart.
+        // polymorphism: ShuffleStart or ScrambleStart
         StartMethod startMethod;
         if ( isShuffleSelected() )
         {
@@ -261,10 +257,10 @@ public class PuzzleWindow implements ActionListener, Tickable
         updateStatus();
     }
 
-    // Grid of (rows + 2) x (cols + 2): arrow buttons on the edges, colored cells inside.
+    // (rows + 2) x (cols + 2) grid: arrows on the edges, tiles inside
     private void buildBoardPanel( int rows, int cols )
     {
-        // big tiles for small boards, smaller tiles for big boards
+        // smaller tiles for bigger boards
         cellSize = Math.min( MAX_CELL_SIZE, BOARD_PIXELS / ( Math.max( rows, cols ) + 2 ) );
 
         boardPanel.removeAll();
@@ -308,7 +304,7 @@ public class PuzzleWindow implements ActionListener, Tickable
                 }
                 else
                 {
-                    // a JPanel shows its background color, so it works as a colored tile
+                    // a JPanel with a background color is one tile
                     JPanel cell = new JPanel();
                     cell.setBorder( new MatteBorder( 1, 1, 1, 1, BOARD_COLOR ) );
                     cellPanels[i - 1][j - 1] = cell;
@@ -318,7 +314,7 @@ public class PuzzleWindow implements ActionListener, Tickable
         }
     }
 
-    // Method to show the solved color order, so players know which row gets which color:
+    // Method to show which color belongs to each row:
     private void buildTargetPanel( int rows )
     {
         targetPanel.removeAll();
@@ -346,28 +342,28 @@ public class PuzzleWindow implements ActionListener, Tickable
                 new EmptyBorder( 8, 10, 10, 10 ) ) );
         inner.add( BorderLayout.NORTH, title );
         inner.add( BorderLayout.CENTER, rowsPanel );
-        targetPanel.add( BorderLayout.NORTH, inner );     // keep it at the top
+        targetPanel.add( BorderLayout.NORTH, inner );
     }
 
     private JButton makeArrowButton( String text )
     {
         JButton button = new JButton( text );
-        // the arrow buttons decide the size of every grid cell, so the tiles are square
+        // square tiles: the buttons set the cell size
         button.setPreferredSize( new Dimension( cellSize, cellSize ) );
         button.setFont( new Font( "Arial", Font.BOLD, cellSize / 3 ) );
-        button.setMargin( new Insets( 0, 0, 0, 0 ) );     // small buttons still have room for the arrow
+        button.setMargin( new Insets( 0, 0, 0, 0 ) );
         button.setBackground( ARROW_COLOR );
         button.setForeground( ARROW_TEXT_COLOR );
         button.addActionListener( this );
         return button;
     }
 
-    // Method to make one move and check whether the puzzle is solved:
+    // Method to make one move and check if the puzzle is solved:
     private void move( boolean isRow, int index, int step )
     {
         if ( game.isSolved() )
         {
-            return;      // the game is over: arrows do nothing until New Game or Restart
+            return;     // game over: wait for New Game or Restart
         }
 
         if ( isRow )
@@ -398,8 +394,7 @@ public class PuzzleWindow implements ActionListener, Tickable
         }
     }
 
-    // Method to read the player name. A comma would break the file format,
-    // so it is replaced before the empty check.
+    // Method to read the player name (no commas, they break the CSV file):
     private String getPlayerName()
     {
         String name = nameField.getText().replace( ",", " " ).trim();
@@ -410,13 +405,13 @@ public class PuzzleWindow implements ActionListener, Tickable
         return name;
     }
 
-    // Method to save the finished game under the player's name; false if saving failed:
+    // Method to save the finished game (false if it fails):
     private boolean saveScore()
     {
         return scoreboard.addScore( getPlayerName(), game.getSetting(), game.getMoves(), game.getSeconds() );
     }
 
-    // Method to show the scoreboard dialog (message lines on top, e.g. "Solved in 7 moves"):
+    // Method to show the scoreboard dialog:
     private void showScoreboard( String message )
     {
         ScoreboardDialog dialog = new ScoreboardDialog( scoreboard, game.getSetting() );
@@ -437,7 +432,7 @@ public class PuzzleWindow implements ActionListener, Tickable
             JOptionPane.showMessageDialog( frame, "You have been playing for " + reminderNames[choice]
                     + ". Please take a break!" );
             reminderShowing = false;
-            secondsSinceReminder = 0;       // the next reminder counts from when this one was closed
+            secondsSinceReminder = 0;     // count from when it was closed
         }
     }
 
@@ -470,7 +465,7 @@ public class PuzzleWindow implements ActionListener, Tickable
         statusLabel.setText( text );
     }
 
-    // Method to give every part of a panel the bigger font (labels bold):
+    // Method to set the fonts of a panel (labels bold):
     private void setBigFont( JPanel panel )
     {
         for ( int i = 0; i < panel.getComponentCount(); i++ )

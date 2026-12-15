@@ -1,6 +1,4 @@
-// Class Board (Model): the puzzle grid. No Swing code here.
-// Each cell stores a color number. In the solved state every cell in row r
-// has color r, so each row is one color (row 0 red, row 1 blue, row 2 yellow, ...).
+// Board: the grid. Each cell stores the row its color belongs to.
 
 public class Board
 {
@@ -17,7 +15,7 @@ public class Board
         reset();
     }
 
-    // Constructor that copies another board (used to remember the start position):
+    // Constructor that copies another board (for Restart):
     public Board( Board other )
     {
         rows = other.rows;
@@ -65,8 +63,7 @@ public class Board
         return cells[r][c];
     }
 
-    // Method to swap two cells (used by Scramble). The tiles only change places,
-    // so every color still appears the same number of times.
+    // Method to swap two cells (used by Scramble):
     public void swapCells( int r1, int c1, int r2, int c2 )
     {
         int temp = cells[r1][c1];
@@ -74,8 +71,7 @@ public class Board
         cells[r2][c2] = temp;
     }
 
-    // Method to shift a whole row: step = 1 moves it right, step = -1 moves it left.
-    // A cell that goes out on one side comes back on the other side (wrap-around).
+    // Method to shift a row (wraps around): step 1 = right, -1 = left:
     public void shiftRow( int r, int step )
     {
         int[] old = new int[cols];
@@ -85,12 +81,12 @@ public class Board
         }
         for ( int c = 0; c < cols; c++ )
         {
-            // + cols keeps the number positive when step = -1 and c = 0
+            // + cols so it never goes negative
             cells[r][( c + step + cols ) % cols] = old[c];
         }
     }
 
-    // Method to shift a whole column: step = 1 moves it down, step = -1 moves it up.
+    // Method to shift a column: step 1 = down, -1 = up:
     public void shiftCol( int c, int step )
     {
         int[] old = new int[rows];
@@ -104,7 +100,7 @@ public class Board
         }
     }
 
-    // Method to check the goal: every row is entirely its own original color.
+    // Method to check if every row is back to its own color:
     public boolean isSolved()
     {
         for ( int r = 0; r < rows; r++ )

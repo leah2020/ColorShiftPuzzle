@@ -1,6 +1,4 @@
-// Class ScoreboardDialog (View): the scoreboard window.
-// A list of every setting that has saved games (the setting of the current game is chosen
-// first) and every saved game of the chosen setting, best first. At the bottom: where the file is.
+// ScoreboardDialog: shows the saved games of one setting, best first.
 
 import javax.swing.*;
 import javax.swing.border.*;
@@ -22,13 +20,12 @@ public class ScoreboardDialog implements ActionListener
     private JLabel tableTitle = new JLabel();
     private JPanel tablePanel = new JPanel( new BorderLayout() );
 
-    // Constructor: current = the setting of the game that is open in the window
+    // Constructor: current = the setting of the open game
     public ScoreboardDialog( Scoreboard scoreboard, GameSetting current )
     {
         this.scoreboard = scoreboard;
 
-        // every setting with saved games;
-        // the current setting is added first if it has no games yet
+        // all settings with games; the current one goes first
         settings = scoreboard.getSettings();
         if ( indexOfSetting( current ) == -1 )
         {
@@ -43,13 +40,13 @@ public class ScoreboardDialog implements ActionListener
         }
         settingBox.setFont( TEXT_FONT );
         settingBox.setSelectedIndex( selected );
-        settingBox.addActionListener( this );      // added after setSelectedIndex, so it does not fire now
+        settingBox.addActionListener( this );     // after setSelectedIndex, so it does not fire now
 
         tableTitle.setFont( TITLE_FONT );
         showGames( settings.get( selected ) );
     }
 
-    // Method to show the dialog. The message lines (e.g. "Solved in 7 moves") are shown on top.
+    // Method to show the dialog, with the message on top:
     public void show( JFrame owner, String message )
     {
         // message lines
@@ -91,13 +88,13 @@ public class ScoreboardDialog implements ActionListener
         JOptionPane.showMessageDialog( owner, panel, "Scoreboard", JOptionPane.PLAIN_MESSAGE );
     }
 
-    // Another setting was chosen in the list: show its games.
+    // a new setting was chosen
     public void actionPerformed( ActionEvent e )
     {
         showGames( settings.get( settingBox.getSelectedIndex() ) );
     }
 
-    // Method to put the table with every game of one setting (best first) into the table panel:
+    // Method to show the games of one setting in the table:
     private void showGames( GameSetting setting )
     {
         ArrayList<ScoreEntry> games = scoreboard.getRanking( setting );
@@ -122,7 +119,7 @@ public class ScoreboardDialog implements ActionListener
             data[i][4] = entry.getPlayedAt();
         }
         JTable table = new JTable( data, columnNames );
-        table.setEnabled( false );          // the table only shows results, it cannot be edited
+        table.setEnabled( false );     // read only
         table.setFont( TEXT_FONT );
         table.setRowHeight( 22 );
         int[] widths = { 50, 180, 70, 70, 170 };
@@ -130,7 +127,7 @@ public class ScoreboardDialog implements ActionListener
         {
             table.getColumnModel().getColumn( i ).setPreferredWidth( widths[i] );
         }
-        // always room for 10 rows, so the dialog keeps its size when another setting is chosen
+        // room for 10 rows
         table.setPreferredScrollableViewportSize( new Dimension( TABLE_WIDTH, table.getRowHeight() * VISIBLE_ROWS ) );
 
         tablePanel.removeAll();

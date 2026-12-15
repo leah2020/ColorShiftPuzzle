@@ -1,6 +1,4 @@
-// Interface Tickable: something that wants to be told once per second.
-// ClockThread depends on this interface, not on the window class
-// (Dependency Inversion principle).
+// Tickable: anything ClockThread can call once per second.
 
 public interface Tickable
 {
