@@ -1,0 +1,4 @@
+# Git stores text files with LF, the same way on every computer
+* text=auto
+# cmd.exe needs CRLF in batch files
+*.bat text eol=crlf

@@ -1,0 +1,6 @@
+player_name,start_method,hidden_moves,rows,cols,moves,seconds,played_at
+Player,Scramble,0,3,3,6,24,2026-12-04 11:09
+Lanyu,Shuffle,5,3,3,3,3,2026-12-04 11:11
+Test,Scramble,0,3,3,30,297,2026-12-04 11:22
+Player,Shuffle,1,10,10,1,0,2026-12-04 11:59
+Player,Shuffle,5,3,3,1,0,2026-12-04 12:40

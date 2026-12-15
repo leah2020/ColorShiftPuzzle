@@ -1,0 +1,19 @@
+# Compiled classes and build output (package.bat builds the JAR again)
+*.class
+build/
+*.jar
+
+# Test file written by PuzzleTest
+test_scores.csv
+
+# IDE and editor files
+.idea/
+.vscode/
+*.iml
+out/
+bin/
+
+# Office and Windows temporary files
+~$*
+Thumbs.db
+desktop.ini
