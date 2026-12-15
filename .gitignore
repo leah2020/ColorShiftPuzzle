@@ -1,7 +1,6 @@
-# Compiled classes and build output (package.bat builds the JAR again)
+# Compiled classes and build output (the JAR is kept, so the game runs without a build)
 *.class
 build/
-*.jar
 
 # Test file written by PuzzleTest
 test_scores.csv
